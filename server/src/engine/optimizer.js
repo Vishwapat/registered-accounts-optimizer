@@ -1,5 +1,8 @@
 const { marginalTaxRate } = require('./taxBrackets');
 
+// whole dollars with thousands separators
+const money = (n) => `$${Math.round(n).toLocaleString('en-CA')}`;
+
 // Combined federal + provincial marginal rate above which prioritizing the RRSP
 // deduction now is assumed to outweigh TFSA flexibility. A simplified heuristic,
 // not a substitute for a full retirement-income projection.
@@ -40,7 +43,7 @@ function allocateSavings({
     remaining -= amount;
     rrspRoom -= amount;
     if (amount > 0) {
-      reasoning.push(`Contributed $${amount.toFixed(2)} to RRSP first to capture the full employer match — a guaranteed return no other account offers.`);
+      reasoning.push(`Contributed ${money(amount)} to RRSP first to capture the full employer match for a guaranteed return no other account offers.`);
     }
   }
 
@@ -51,7 +54,7 @@ function allocateSavings({
     remaining -= amount;
     fhsaRoom -= amount;
     if (amount > 0) {
-      reasoning.push(`Contributed $${amount.toFixed(2)} to the FHSA — as a first-time buyer this is deductible now and tax-free on withdrawal for a home purchase.`);
+      reasoning.push(`Contributed ${money(amount)} to the FHSA: as a first-time buyer this is deductible now and tax-free on withdrawal for a home purchase.`);
     }
   }
 
@@ -66,7 +69,7 @@ function allocateSavings({
     remaining -= amount;
     rrspRoom -= amount;
     if (amount > 0) {
-      reasoning.push(`Contributed $${amount.toFixed(2)} to RRSP: at a ${(rate * 100).toFixed(1)}% marginal rate, the deduction is worth more now.`);
+      reasoning.push(`Contributed ${money(amount)} to RRSP: at a ${(rate * 100).toFixed(1)}% marginal rate, the deduction is worth more now.`);
     }
   };
   const fillTFSA = () => {
@@ -76,7 +79,7 @@ function allocateSavings({
     remaining -= amount;
     tfsaRoom -= amount;
     if (amount > 0) {
-      reasoning.push(`Contributed $${amount.toFixed(2)} to TFSA${prioritizeRRSP ? ' with the remaining savings' : `: at a ${(rate * 100).toFixed(1)}% marginal rate, TFSA flexibility is prioritized over the smaller RRSP deduction`}.`);
+      reasoning.push(`Contributed ${money(amount)} to TFSA${prioritizeRRSP ? ' with the remaining savings' : `: at a ${(rate * 100).toFixed(1)}% marginal rate, TFSA flexibility is prioritized over the smaller RRSP deduction`}.`);
     }
   };
 
@@ -91,7 +94,7 @@ function allocateSavings({
   // Step 4: anything left over with no registered room remaining.
   if (remaining > 0) {
     allocations.unregistered += remaining;
-    reasoning.push(`$${remaining.toFixed(2)} has no registered room left this year and would go to unregistered savings/investments.`);
+    reasoning.push(`${money(remaining)} has no registered room left this year and would go to unregistered savings/investments.`);
     remaining = 0;
   }
 
