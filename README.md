@@ -4,7 +4,10 @@
 
 A savings planner for Canadian TFSA, RRSP and FHSA contributions. Enter your income, how much
 you can save each month and your contribution room, and it recommends how to split that money
-across accounts, explains why, and projects the growth year by year.
+across accounts, explains why, and shows a realistic range of where it could grow. A second tab
+estimates how much life insurance a family needs.
+
+**Live demo:** [registered-accounts-optimizer.vercel.app](https://registered-accounts-optimizer.vercel.app)
 
 Case study: [vishwapat.vercel.app/projects/registered-accounts-optimizer](https://vishwapat.vercel.app/projects/registered-accounts-optimizer)
 
@@ -23,11 +26,25 @@ The engine follows the order a licensed advisor would usually walk a client thro
 Every recommendation comes with a plain language reason, so the user can see the logic, not
 just the numbers.
 
+## Monte Carlo projection
+
+A single "6% a year" line hides how bumpy markets are. The engine also runs 1,000 simulated
+market paths, drawing each year's return from a lognormal distribution with the same average,
+and reports the 10th, 50th and 90th percentile balance for every year. A seeded random number
+generator keeps results reproducible, so the tests can check exact behaviour.
+
+## Insurance needs (DIME)
+
+The second calculator uses the DIME method from needs based life insurance planning: Debt,
+Income replacement, Mortgage and Education, minus existing coverage and savings. It returns the
+coverage gap with a line by line explanation.
+
 ## Stack
 
 - **Server:** Node.js, Express, PostgreSQL, JWT auth, bcrypt
 - **Client:** React with Vite, Recharts
-- **Testing:** Jest and Supertest, 18 tests, run in GitHub Actions on every push
+- **Testing:** Jest and Supertest, 34 tests, plus a client lint and build, all in GitHub Actions on every push
+- **Hosting:** Vercel, with the calculators served as serverless functions that reuse the same handlers as the Express API
 
 ## Project layout
 
@@ -38,11 +55,15 @@ server/
     taxBrackets.js       marginal rate and total tax from bracket tables
     growthProjection.js  compound growth, year by year
     optimizer.js         the allocation rules above
-  src/routes/        /api/auth, /api/calculate, /api/scenarios
+    monteCarlo.js        seeded simulation of 1,000 market paths
+    insuranceNeeds.js    DIME life insurance estimate
+  src/services/      request handlers shared by Express and the serverless demo
+  src/routes/        /api/auth, /api/calculate, /api/insurance, /api/scenarios
   src/db/            PostgreSQL schema and connection pool
   tests/             engine unit tests and an API integration test
 client/
-  src/components/    CalculatorForm, AllocationResults, GrowthChart
+  src/components/    CalculatorForm, AllocationResults, GrowthChart, InsuranceCalculator
+api/                 serverless entry points for the live demo
 ```
 
 Keeping all the money math in a pure engine is the main design choice. It means every path
@@ -77,9 +98,10 @@ npm run dev            # http://localhost:5173
 
 ## What is next
 
-- [ ] Deploy a live demo (Vercel for the client, a free Postgres host for the API)
+- [x] Live demo on Vercel
+- [x] Monte Carlo mode that shows a range of outcomes instead of one fixed 6% return
+- [x] Life insurance needs calculator (DIME)
 - [ ] Login and saved scenarios in the frontend (the API already supports both)
-- [ ] Monte Carlo mode that shows a range of outcomes instead of one fixed 6% return
 - [ ] Tax brackets for provinces beyond Ontario
 
 ## License
