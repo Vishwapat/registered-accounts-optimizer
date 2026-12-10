@@ -75,7 +75,7 @@ export default function CalculatorForm({ onSubmit, loading }) {
       )}
 
       <button type="submit" disabled={loading}>
-        {loading ? 'Calculating…' : 'Calculate allocation'}
+        {loading ? 'Calculating...' : 'Calculate allocation'}
       </button>
     </form>
   );

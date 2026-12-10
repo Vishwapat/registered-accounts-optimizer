@@ -2,6 +2,7 @@ import { useState } from 'react';
 import CalculatorForm from './components/CalculatorForm';
 import AllocationResults from './components/AllocationResults';
 import GrowthChart from './components/GrowthChart';
+import InsuranceCalculator from './components/InsuranceCalculator';
 import { calculateAllocation } from './api';
 import './App.css';
 
@@ -9,6 +10,7 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [tab, setTab] = useState('savings');
 
   async function handleSubmit(input) {
     setLoading(true);
@@ -29,24 +31,39 @@ export default function App() {
       <header>
         <h1>Registered Accounts Optimizer</h1>
         <p className="subtitle">
-          A savings allocator for TFSA, RRSP, and FHSA contributions based on your income and goals.
+          Plan where your savings go across TFSA, RRSP and FHSA, see a realistic range of outcomes, and estimate how much life insurance a family needs.
         </p>
         <p className="disclaimer">
-          Educational tool only — not financial advice. Verify contribution room in your CRA My Account and
+          Educational tool only, not financial advice. Verify contribution room in your CRA My Account and
           consult a licensed advisor before making decisions.
         </p>
       </header>
 
+      <nav className="tabs" role="tablist" aria-label="Calculators">
+        <button type="button" role="tab" aria-selected={tab === 'savings'} className={tab === 'savings' ? 'tab active' : 'tab'} onClick={() => setTab('savings')}>
+          Savings plan
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'insurance'} className={tab === 'insurance' ? 'tab active' : 'tab'} onClick={() => setTab('insurance')}>
+          Insurance needs
+        </button>
+      </nav>
+
       <main>
-        <CalculatorForm onSubmit={handleSubmit} loading={loading} />
+        {tab === 'savings' ? (
+          <>
+            <CalculatorForm onSubmit={handleSubmit} loading={loading} />
 
-        {error && <p className="error">{error}</p>}
+            {error && <p className="error">{error}</p>}
 
-        {result && (
-          <div className="results">
-            <AllocationResults result={result} />
-            <GrowthChart projection={result.projection} />
-          </div>
+            {result && (
+              <div className="results">
+                <AllocationResults result={result} />
+                <GrowthChart projection={result.projection} monteCarlo={result.monteCarlo} />
+              </div>
+            )}
+          </>
+        ) : (
+          <InsuranceCalculator />
         )}
       </main>
     </div>
